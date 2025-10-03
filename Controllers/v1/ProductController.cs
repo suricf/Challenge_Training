@@ -1,4 +1,5 @@
-﻿using DotNetTraining.Services;
+﻿using DotNetTraining.Entities;
+using DotNetTraining.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,43 +9,53 @@ namespace DotNetTraining.Controllers.v1
     [ApiController]
     public class ProductController : ControllerBase
     {
-       private readonly ProductService productService;
+        private readonly ProductService _productService;
 
         public ProductController(ProductService productService)
         {
-            this.productService = productService;
+            _productService = productService;
         }
 
-        [HttpGet("getAllProduct")]
-        public async Task<IActionResult> GetAllAsync()
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            var product = await productService.GetAllAsync();
-            return Ok(product);
+            var products = await _productService.GetAllAsync(page, pageSize);
+            return Ok(products);
         }
 
         [HttpGet("{productId}")]
         public async Task<IActionResult> GetProductById(Guid productId)
         {
-            return Ok(await productService.GetByIdAsync(productId));
+            var product = await _productService.GetByIdAsync(productId);
+            if (product == null)
+                return NotFound();
+            return Ok(product);
         }
-        [HttpPost("create")]
-        public async Task<IActionResult> CreateProduct([FromBody] Entities.Product product)
+
+        [HttpPost]
+        public async Task<IActionResult> CreateProduct([FromBody] Product product)
         {
-            var createdProduct = await productService.CreateAsync(product);
-            return CreatedAtAction(nameof(GetProductById), new { id = createdProduct.Id }, createdProduct);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+            var createdProduct = await _productService.CreateAsync(product);
+            return CreatedAtAction(nameof(GetProductById), new { productId = createdProduct.Id }, createdProduct);
         }
+
         [HttpPut("{productId}")]
-        public async Task<IActionResult> UpdateProduct(Guid productId, [FromBody] Entities.Product product)
+        public async Task<IActionResult> UpdateProduct(Guid productId, [FromBody] Product product)
         {
-            var updatedProduct = await productService.UpdateAsync(productId, product);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+            var updatedProduct = await _productService.UpdateAsync(productId, product);
             if (updatedProduct == null)
                 return NotFound();
             return Ok(updatedProduct);
         }
+
         [HttpDelete("{productId}")]
-        public IActionResult DeleteProduct(Guid productId)
+        public async Task<IActionResult> DeleteProduct(Guid productId)
         {
-            var deleted = productService.Delete(productId);
+            var deleted = await _productService.DeleteAsync(productId);
             if (!deleted)
                 return NotFound();
             return NoContent();

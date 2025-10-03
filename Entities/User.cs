@@ -1,15 +1,20 @@
 ﻿using Dapper.Contrib.Extensions;
 using DotNetTraining.Common.Domains.Entities;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DotNetTraining.Entities
 {
-    [Table("Users")]
+    [Dapper.Contrib.Extensions.Table("users")]
     public class User : SystemLogEntity<Guid>
     {
+        [Required, MaxLength(50)]
         public string Name { get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
-
-
+        [Required, MaxLength(100),EmailAddress]
+        public required string Email { get; set; }
+        [Required]
+        public required string PasswordHash { get; set; }
+        [Write(false)]
+        public List<UserRole> UserRoles { get; set; } = new();
     }
 }

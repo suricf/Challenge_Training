@@ -62,3 +62,14 @@ D:\ThucTap\Training\DotNetTraining\obj\Debug\net8.0\refint\DotNetTraining.dll
 D:\ThucTap\Training\DotNetTraining\obj\Debug\net8.0\DotNetTraining.pdb
 D:\ThucTap\Training\DotNetTraining\obj\Debug\net8.0\DotNetTraining.genruntimeconfig.cache
 D:\ThucTap\Training\DotNetTraining\obj\Debug\net8.0\ref\DotNetTraining.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\BCrypt.Net-Next.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.EntityFrameworkCore.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.EntityFrameworkCore.Abstractions.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.Caching.Memory.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.Logging.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.Options.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+D:\ThucTap\Training\DotNetTraining\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+D:\ThucTap\Training\DotNetTraining\obj\Debug\net8.0\DotNetTraining.sourcelink.json

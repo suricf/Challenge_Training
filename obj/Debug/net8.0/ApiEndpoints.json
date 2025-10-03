@@ -1,6 +1,43 @@
 [
   {
     "ContainingType": "DotNetTraining.Controllers.v1.ProductController",
+    "Method": "GetAllAsync",
+    "RelativePath": "api/products",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DotNetTraining.Controllers.v1.ProductController",
+    "Method": "CreateProduct",
+    "RelativePath": "api/products",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "product",
+        "Type": "DotNetTraining.Entities.Product",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DotNetTraining.Controllers.v1.ProductController",
     "Method": "GetProductById",
     "RelativePath": "api/products/{productId}",
     "HttpMethod": "GET",
@@ -53,39 +90,24 @@
     "ReturnTypes": []
   },
   {
-    "ContainingType": "DotNetTraining.Controllers.v1.ProductController",
-    "Method": "CreateProduct",
-    "RelativePath": "api/products/create",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "product",
-        "Type": "DotNetTraining.Entities.Product",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "DotNetTraining.Controllers.v1.ProductController",
-    "Method": "GetAllAsync",
-    "RelativePath": "api/products/getAllProduct",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": []
-  },
-  {
     "ContainingType": "DotNetTraining.Controllers.v1.UsersController",
     "Method": "GetAll",
     "RelativePath": "api/users",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
-    "Parameters": [],
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
     "ReturnTypes": []
   },
   {
@@ -97,8 +119,8 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "user",
-        "Type": "DotNetTraining.Entities.User",
+        "Name": "userDto",
+        "Type": "DotNetTraining.Dto.UserDto",
         "IsRequired": true
       }
     ],
@@ -134,8 +156,8 @@
         "IsRequired": true
       },
       {
-        "Name": "user",
-        "Type": "DotNetTraining.Entities.User",
+        "Name": "userDto",
+        "Type": "DotNetTraining.Dto.UserDto",
         "IsRequired": true
       }
     ],
