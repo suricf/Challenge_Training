@@ -5,7 +5,7 @@ using Org.BouncyCastle.Crypto.Generators;
 
 namespace DotNetTraining.Services
 {
-    
+
     public class UserService
     {
         private readonly UserRepository _repo;
@@ -32,12 +32,12 @@ namespace DotNetTraining.Services
                 if (string.IsNullOrWhiteSpace(user.Name) || string.IsNullOrWhiteSpace(user.Email) || string.IsNullOrWhiteSpace(user.PasswordHash))
                     throw new ArgumentException("Name, Email và PasswordHash là bắt buộc.");
 
-                var existingUserByEmail = await _repo.GetOneByConditionAsync(
+                var existingUserByEmail = await _repo.GetOneByConditionAsync<User>(
                     "SELECT * FROM users WHERE Email = @Email", new { Email = user.Email });
                 if (existingUserByEmail != null)
                     throw new InvalidOperationException("Email đã tồn tại. ");
 
-                var existingUserByName = await _repo.GetOneByConditionAsync(
+                var existingUserByName = await _repo.GetOneByConditionAsync<User>(
                     "SELECT * FROM users WHERE Name = @Name", new { Name = user.Name });
                 if (existingUserByName != null)
                     throw new InvalidOperationException("Tên đã tồn tại.");
@@ -75,7 +75,42 @@ namespace DotNetTraining.Services
             await _repo.UpdateAsync(user);
             return user;
         }
+        public async Task AddRoleToUserAsync(Guid userId, Guid roleId)
+        {
+            try
+            {
+                // Kiểm tra user và role có tồn tại
+                var user = await _repo.GetByIdAsync(userId);
+                if (user == null)
+                    throw new InvalidOperationException("Người dùng không tồn tại.");
 
+                var role = await _repo.GetOneByConditionAsync<Role>(
+                    "SELECT * FROM roles WHERE Id = @Id", new { Id = roleId });
+                if (role == null)
+                    throw new InvalidOperationException("Vai trò không tồn tại.");
+
+                // Kiểm tra xem user đã có role này chưa
+                var existingUserRole = await _repo.GetOneByConditionAsync<UserRole>(
+                    "SELECT * FROM user_roles WHERE UserId = @UserId AND RoleId = @RoleId",
+                    new { UserId = userId, RoleId = roleId });
+                if (existingUserRole != null)
+                    throw new InvalidOperationException("Người dùng đã có vai trò này.");
+
+                // Thêm vào bảng user_roles
+                await _repo.ExecuteAsync(
+                    "INSERT INTO user_roles (UserId, RoleId) VALUES (@UserId, @RoleId)",
+                    new { UserId = userId, RoleId = roleId });
+            }
+            catch (MySqlException ex) when (ex.Number == 1062)
+            {
+                throw new InvalidOperationException("Người dùng đã có vai trò này.");
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Lỗi khi gán vai trò: " + ex.Message, ex);
+            }
+        }
+    
         public async Task<bool> DeleteAsync(Guid id)
         {
             var rows = await _repo.DeleteAsync(id);

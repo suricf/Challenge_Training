@@ -15,6 +15,6 @@ namespace DotNetTraining.Entities
         [Required]
         public required string PasswordHash { get; set; }
         [Write(false)]
-        public List<UserRole> UserRoles { get; set; } = new();
+        public List<UserRole> UserRoles { get; set; } = new List<UserRole>();
     }
 }

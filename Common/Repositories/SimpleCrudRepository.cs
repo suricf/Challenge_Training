@@ -24,9 +24,10 @@ namespace Common.Repositories
 
         public async Task<int> DeleteAsync(ID id)
         {
-            return await _connection.ExecuteAsync(
-                $"DELETE FROM {_dbTableName} WHERE Id = @Id",
-                new { Id = id });
+            var entity = await GetByIdAsync(id);
+            if (entity == null)
+                return 0;
+            return await _connection.DeleteAsync(entity) ? 1 : 0;
         }
 
         public async Task<IEnumerable<T>> GetAllAsync(int page = 1, int pageSize = 10)
@@ -62,15 +63,19 @@ namespace Common.Repositories
             return await _connection.QueryAsync<T>(query, param);
         }
 
-        public async Task<T?> GetOneByConditionAsync(string sql, object? param = null)
+        public async Task<T?> GetOneByConditionAsync<T>(string query, object? param = null)
         {
-            return await _connection.QuerySingleOrDefaultAsync<T>(sql, param);
+            return await _connection.QueryFirstOrDefaultAsync<T>(query, param);
         }
 
         public async Task<T> UpdateAsync(T entity)
         {
             await _connection.UpdateAsync(entity);
             return entity;
+        }
+        public async Task<int> ExecuteAsync(string query, object? param = null)
+        {
+            return await _connection.ExecuteAsync(query, param);
         }
     }
 }

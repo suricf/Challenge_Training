@@ -1,6 +1,6 @@
 ﻿using DotNetTraining.Entities;
 using DotNetTraining.Services;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DotNetTraining.Controllers.v1
@@ -16,6 +16,7 @@ namespace DotNetTraining.Controllers.v1
             _productService = productService;
         }
 
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAllAsync([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
@@ -23,6 +24,7 @@ namespace DotNetTraining.Controllers.v1
             return Ok(products);
         }
 
+        [Authorize]
         [HttpGet("{productId}")]
         public async Task<IActionResult> GetProductById(Guid productId)
         {
@@ -32,26 +34,43 @@ namespace DotNetTraining.Controllers.v1
             return Ok(product);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody] Product product)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            var createdProduct = await _productService.CreateAsync(product);
-            return CreatedAtAction(nameof(GetProductById), new { productId = createdProduct.Id }, createdProduct);
+            try
+            {
+                var createdProduct = await _productService.CreateAsync(product);
+                return CreatedAtAction(nameof(GetProductById), new { productId = createdProduct.Id }, createdProduct);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
+        [Authorize]
         [HttpPut("{productId}")]
         public async Task<IActionResult> UpdateProduct(Guid productId, [FromBody] Product product)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            var updatedProduct = await _productService.UpdateAsync(productId, product);
-            if (updatedProduct == null)
-                return NotFound();
-            return Ok(updatedProduct);
+            try
+            {
+                var updatedProduct = await _productService.UpdateAsync(productId, product);
+                if (updatedProduct == null)
+                    return NotFound();
+                return Ok(updatedProduct);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
+        [Authorize]
         [HttpDelete("{productId}")]
         public async Task<IActionResult> DeleteProduct(Guid productId)
         {
