@@ -8,7 +8,6 @@ namespace DotNetTraining.Dto
 
         public string Email { get; set; }
 
-        // Password có thể để trống nếu không muốn đổi mật khẩu khi update
         [MaxLength(100)]
         public string? Password { get; set; }
     }

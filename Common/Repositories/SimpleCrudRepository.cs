@@ -27,7 +27,8 @@ namespace Common.Repositories
             var entity = await GetByIdAsync(id);
             if (entity == null)
                 return 0;
-            return await _connection.DeleteAsync(entity) ? 1 : 0;
+            var deleted = await _connection.DeleteAsync(entity);
+            return deleted ? 1 : 0;
         }
 
         public async Task<IEnumerable<T>> GetAllAsync(int page = 1, int pageSize = 10)
@@ -37,7 +38,7 @@ namespace Common.Repositories
                 new { PageSize = pageSize, Offset = (page - 1) * pageSize });
         }
 
-        public async Task<T> GetByIdAsync(ID id)
+        public async Task<T?> GetByIdAsync(ID id)
         {
             return await _connection.QuerySingleOrDefaultAsync<T>(
                 $"SELECT * FROM {_dbTableName} WHERE Id = @Id",
@@ -47,25 +48,32 @@ namespace Common.Repositories
         public async Task<IEnumerable<T>> GetListByCondition(string sql, object? param = null, object? paging = null, object? sorting = null)
         {
             var query = sql;
+            var dp = new DynamicParameters();
+            if (param != null) dp.AddDynamicParams(param);
+
+            if (sorting != null)
+            {
+                var sortColumn = sorting.GetType().GetProperty("SortColumn")?.GetValue(sorting)?.ToString();
+                var sortDirection = sorting.GetType().GetProperty("SortDirection")?.GetValue(sorting)?.ToString() ?? "ASC";
+                if (!string.IsNullOrWhiteSpace(sortColumn))
+                    query += $" ORDER BY {sortColumn} {sortDirection}";
+            }
+
             if (paging != null)
             {
                 var page = Convert.ToInt32(paging.GetType().GetProperty("Page")?.GetValue(paging) ?? 1);
                 var pageSize = Convert.ToInt32(paging.GetType().GetProperty("PageSize")?.GetValue(paging) ?? 10);
                 query += $" LIMIT @PageSize OFFSET @Offset";
-                param = new { PageSize = pageSize, Offset = (page - 1) * pageSize, param };
+                dp.Add("PageSize", pageSize);
+                dp.Add("Offset", (page - 1) * pageSize);
             }
-            if (sorting != null)
-            {
-                var sortColumn = sorting.GetType().GetProperty("SortColumn")?.GetValue(sorting)?.ToString();
-                var sortDirection = sorting.GetType().GetProperty("SortDirection")?.GetValue(sorting)?.ToString();
-                query += $" ORDER BY {sortColumn} {sortDirection}";
-            }
-            return await _connection.QueryAsync<T>(query, param);
+
+            return await _connection.QueryAsync<T>(query, dp);
         }
 
-        public async Task<T?> GetOneByConditionAsync<T>(string query, object? param = null)
+        public async Task<TResult?> GetOneByConditionAsync<TResult>(string query, object? param = null)
         {
-            return await _connection.QueryFirstOrDefaultAsync<T>(query, param);
+            return await _connection.QueryFirstOrDefaultAsync<TResult>(query, param);
         }
 
         public async Task<T> UpdateAsync(T entity)
@@ -73,6 +81,7 @@ namespace Common.Repositories
             await _connection.UpdateAsync(entity);
             return entity;
         }
+
         public async Task<int> ExecuteAsync(string query, object? param = null)
         {
             return await _connection.ExecuteAsync(query, param);
